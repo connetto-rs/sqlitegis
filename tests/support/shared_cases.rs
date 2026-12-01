@@ -4004,13 +4004,6 @@ fn spatial_index_knn_nearest_n_geodesic() {
 // Index speed tests
 
 #[cfg(not(target_arch = "wasm32"))]
-fn elapsed_since_utc(start: chrono::DateTime<chrono::Utc>) -> std::time::Duration {
-    (chrono::Utc::now() - start)
-        .to_std()
-        .unwrap_or(std::time::Duration::ZERO)
-}
-
-#[cfg(not(target_arch = "wasm32"))]
 #[ignore = "perf-only: run in dedicated perf lane with --ignored"]
 #[$test_attr]
 fn spatial_index_accelerates_intersects_window() {
@@ -4048,16 +4041,16 @@ fn spatial_index_accelerates_intersects_window() {
     let n = 20;
     let mut indexed_best = std::time::Duration::MAX;
     for _ in 0..n {
-        let t = chrono::Utc::now();
+        let t = std::time::Instant::now();
         let _ = db.query_all_i64(indexed_sql);
-        indexed_best = indexed_best.min(elapsed_since_utc(t));
+        indexed_best = indexed_best.min(t.elapsed());
     }
 
     let mut full_best = std::time::Duration::MAX;
     for _ in 0..n {
-        let t = chrono::Utc::now();
+        let t = std::time::Instant::now();
         let _ = db.query_all_i64(full_scan_sql);
-        full_best = full_best.min(elapsed_since_utc(t));
+        full_best = full_best.min(t.elapsed());
     }
 
     // Sanity: both return the same count
@@ -4111,16 +4104,16 @@ fn spatial_index_accelerates_knn() {
     let n = 20;
     let mut indexed_best = std::time::Duration::MAX;
     for _ in 0..n {
-        let t = chrono::Utc::now();
+        let t = std::time::Instant::now();
         let _ = db.query_all_i64(indexed_sql);
-        indexed_best = indexed_best.min(elapsed_since_utc(t));
+        indexed_best = indexed_best.min(t.elapsed());
     }
 
     let mut full_best = std::time::Duration::MAX;
     for _ in 0..n {
-        let t = chrono::Utc::now();
+        let t = std::time::Instant::now();
         let _ = db.query_all_i64(full_scan_sql);
-        full_best = full_best.min(elapsed_since_utc(t));
+        full_best = full_best.min(t.elapsed());
     }
 
     // Both must return the same top-5
@@ -4240,15 +4233,15 @@ fn type_partitioned_vs_mixed_index() {
     let n = 20;
     let mut mixed_best = std::time::Duration::MAX;
     for _ in 0..n {
-        let t = chrono::Utc::now();
+        let t = std::time::Instant::now();
         let _ = db.query_all_i64(mixed_pts_sql);
-        mixed_best = mixed_best.min(elapsed_since_utc(t));
+        mixed_best = mixed_best.min(t.elapsed());
     }
     let mut pts_only_best = std::time::Duration::MAX;
     for _ in 0..n {
-        let t = chrono::Utc::now();
+        let t = std::time::Instant::now();
         let _ = db.query_all_i64(pts_only_sql);
-        pts_only_best = pts_only_best.min(elapsed_since_utc(t));
+        pts_only_best = pts_only_best.min(t.elapsed());
     }
 
     // Also benchmark mixed table WITHOUT type filter (all types)
@@ -4261,9 +4254,9 @@ fn type_partitioned_vs_mixed_index() {
     let _ = db.query_all_i64(mixed_all_sql);
     let mut mixed_all_best = std::time::Duration::MAX;
     for _ in 0..n {
-        let t = chrono::Utc::now();
+        let t = std::time::Instant::now();
         let _ = db.query_all_i64(mixed_all_sql);
-        mixed_all_best = mixed_all_best.min(elapsed_since_utc(t));
+        mixed_all_best = mixed_all_best.min(t.elapsed());
     }
 
     eprintln!("=== Type-Partitioned vs Mixed Index (Points in window) ===");
@@ -4298,15 +4291,15 @@ fn type_partitioned_vs_mixed_index() {
 
     let mut mixed_poly_best = std::time::Duration::MAX;
     for _ in 0..n {
-        let t = chrono::Utc::now();
+        let t = std::time::Instant::now();
         let _ = db.query_all_i64(mixed_poly_sql);
-        mixed_poly_best = mixed_poly_best.min(elapsed_since_utc(t));
+        mixed_poly_best = mixed_poly_best.min(t.elapsed());
     }
     let mut poly_only_best = std::time::Duration::MAX;
     for _ in 0..n {
-        let t = chrono::Utc::now();
+        let t = std::time::Instant::now();
         let _ = db.query_all_i64(poly_only_sql);
-        poly_only_best = poly_only_best.min(elapsed_since_utc(t));
+        poly_only_best = poly_only_best.min(t.elapsed());
     }
 
     // Mixed without type filter (all R-tree hits get ST_Contains)
@@ -4319,9 +4312,9 @@ fn type_partitioned_vs_mixed_index() {
     let _ = db.query_all_i64(mixed_poly_nofilter_sql);
     let mut mixed_poly_nofilter_best = std::time::Duration::MAX;
     for _ in 0..n {
-        let t = chrono::Utc::now();
+        let t = std::time::Instant::now();
         let _ = db.query_all_i64(mixed_poly_nofilter_sql);
-        mixed_poly_nofilter_best = mixed_poly_nofilter_best.min(elapsed_since_utc(t));
+        mixed_poly_nofilter_best = mixed_poly_nofilter_best.min(t.elapsed());
     }
 
     eprintln!("=== Type-Partitioned vs Mixed Index (Reverse Geocode) ===");

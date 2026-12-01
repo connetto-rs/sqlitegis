@@ -1248,13 +1248,6 @@ fn knn_nearest_n_geodesic() {
 // Index speed tests
 
 #[cfg(not(target_arch = "wasm32"))]
-fn elapsed_since_utc(start: chrono::DateTime<chrono::Utc>) -> std::time::Duration {
-    (chrono::Utc::now() - start)
-        .to_std()
-        .unwrap_or(std::time::Duration::ZERO)
-}
-
-#[cfg(not(target_arch = "wasm32"))]
 #[ignore = "perf-only: run in dedicated perf lane with --ignored"]
 #[$test_attr]
 fn indexed_intersects_window_is_faster() {
@@ -1313,16 +1306,16 @@ fn indexed_intersects_window_is_faster() {
     let n = 20;
     let mut indexed_best = std::time::Duration::MAX;
     for _ in 0..n {
-        let t = chrono::Utc::now();
+        let t = std::time::Instant::now();
         let _: Vec<i32> = run_indexed(&mut c);
-        indexed_best = indexed_best.min(elapsed_since_utc(t));
+        indexed_best = indexed_best.min(t.elapsed());
     }
 
     let mut full_best = std::time::Duration::MAX;
     for _ in 0..n {
-        let t = chrono::Utc::now();
+        let t = std::time::Instant::now();
         let _: Vec<i32> = run_full(&mut c);
-        full_best = full_best.min(elapsed_since_utc(t));
+        full_best = full_best.min(t.elapsed());
     }
 
     // Both return 121 rows (11x11 points in [10,20])
@@ -1392,16 +1385,16 @@ fn indexed_knn_is_faster() {
     let n = 20;
     let mut indexed_best = std::time::Duration::MAX;
     for _ in 0..n {
-        let t = chrono::Utc::now();
+        let t = std::time::Instant::now();
         let _: Vec<i32> = run_indexed(&mut c);
-        indexed_best = indexed_best.min(elapsed_since_utc(t));
+        indexed_best = indexed_best.min(t.elapsed());
     }
 
     let mut full_best = std::time::Duration::MAX;
     for _ in 0..n {
-        let t = chrono::Utc::now();
+        let t = std::time::Instant::now();
         let _: Vec<i32> = run_full(&mut c);
-        full_best = full_best.min(elapsed_since_utc(t));
+        full_best = full_best.min(t.elapsed());
     }
 
     let idx: Vec<i32> = run_indexed(&mut c);

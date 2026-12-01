@@ -1,4 +1,4 @@
-#![cfg(feature = "diesel-postgres")]
+#![cfg(feature = "diesel-postgres-connection")]
 #![allow(dead_code)]
 
 use diesel::connection::SimpleConnection;

@@ -60,7 +60,7 @@ hooks = [
 
     { id = "cargo-test-postgres",
       name = "cargo test (diesel-postgres via testcontainers)",
-      entry = "cargo test -p sqlitegis --features diesel-postgres --test diesel_postgres_integration",
+      entry = "cargo test -p sqlitegis --features diesel-postgres-connection --test diesel_postgres_integration",
       language = "system",
       types = ["rust"],
       pass_filenames = false,

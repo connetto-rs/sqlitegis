@@ -44,7 +44,13 @@ sqlite-extension = ["sqlite"]
 # `diesel-sqlite` or `diesel-postgres` to get backend-specific impls.
 diesel = ["dep:diesel"]
 diesel-sqlite = ["diesel", "sqlite", "diesel/sqlite"]
-diesel-postgres = ["diesel", "diesel/postgres"]
+# The PostgreSQL impls need only Diesel's `Pg` backend type, which has no C
+# dependency, so this builds for wasm32 and without a PostgreSQL client.
+diesel-postgres = ["diesel", "diesel/postgres_backend"]
+
+# Adds Diesel's libpq-backed `PgConnection`, which the PostgreSQL
+# integration test opens.
+diesel-postgres-connection = ["diesel-postgres", "diesel/postgres"]
 
 # Compile SQLite from the C amalgamation that libsqlite3-sys ships, instead
 # of linking against a system SQLite. Off by default so distro builds keep
@@ -125,7 +131,7 @@ required-features = ["diesel-sqlite"]
 [[test]]
 name = "diesel_postgres_integration"
 path = "tests/diesel_postgres_integration.rs"
-required-features = ["diesel-postgres"]
+required-features = ["diesel-postgres-connection"]
 
 [[bench]]
 name = "spatial_index"

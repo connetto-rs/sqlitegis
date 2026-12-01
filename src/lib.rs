@@ -20,6 +20,8 @@
 //! - `diesel` adds backend-agnostic types (`diesel::Geometry`,
 //!   `diesel::Geography`) plus `diesel::GeometryExpressionMethods`.
 //! - `diesel-sqlite` / `diesel-postgres` add the backend-specific impls.
+//!   `diesel-postgres` needs no libpq. `diesel-postgres-connection` adds
+//!   Diesel's `PgConnection`, which links libpq.
 //!
 //! Diesel users typically import via the prelude:
 //! `use sqlitegis::prelude::*;` (re-exported from

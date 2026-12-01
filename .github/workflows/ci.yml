@@ -80,7 +80,7 @@ jobs:
           # all-features run cannot catch (it always has sqlite on too).
           - target: diesel-only
             cmd: cargo clippy -p sqlitegis --no-default-features --features diesel --all-targets -- -D warnings
-          # Postgres backend -- distinct dep tree (libpq via testcontainers).
+          # Postgres backend without libpq.
           - target: diesel-postgres
             cmd: cargo clippy -p sqlitegis --features diesel-postgres --all-targets -- -D warnings
     steps:
@@ -103,6 +103,7 @@ jobs:
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - run: cargo clippy -p sqlitegis --features sqlite --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo clippy -p sqlitegis --features diesel-postgres --target wasm32-unknown-unknown -- -D warnings
 
   test:
     name: Test (${{ matrix.target }})
@@ -356,7 +357,7 @@ jobs:
       - run: cargo build -p sqlitegis --features sqlite-extension
       - run: cargo llvm-cov --workspace --lcov --output-path lcov.info
       - run: cargo llvm-cov --no-clean -p sqlitegis --features diesel-sqlite --lcov --output-path lcov-diesel.info
-      - run: cargo llvm-cov --no-clean -p sqlitegis --features diesel-postgres --test diesel_postgres_integration --lcov --output-path lcov-postgres.info
+      - run: cargo llvm-cov --no-clean -p sqlitegis --features diesel-postgres-connection --test diesel_postgres_integration --lcov --output-path lcov-postgres.info
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true

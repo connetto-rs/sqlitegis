@@ -114,11 +114,9 @@ jobs:
         include:
           - target: workspace
             cmd: cargo test --workspace --features diesel-sqlite
-          # The Diesel + SQLite job omits sqlite-extension, so the one
-          # load_extension-gated test in sqlite_integration.rs would not run
-          # under it. Run that file alone with the feature on.
+          # cargo test leaves the cdylib in the build dir, so build it to target/debug first.
           - target: sqlite-extension
-            cmd: cargo test -p sqlitegis --features sqlite-extension --test sqlite_integration
+            cmd: cargo build -p sqlitegis --features sqlite-extension && cargo test -p sqlitegis --features sqlite-extension --test sqlite_integration
           # All features on so the Diesel example in the README, which the
           # crate root includes, is compiled and run rather than skipped.
           - target: doctest-workspace

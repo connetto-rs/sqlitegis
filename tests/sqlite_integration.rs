@@ -218,19 +218,16 @@ fn discover_extension_artifact() -> PathBuf {
     let profile = std::env::var("PROFILE").unwrap_or_else(|_| "debug".to_string());
     for target_root in candidate_target_roots() {
         let profile_dir = target_root.join(&profile);
-        let deps_dir = profile_dir.join("deps");
-        for dir in [&profile_dir, &deps_dir] {
-            for lib_name in candidate_library_names() {
-                let candidate = dir.join(lib_name);
-                attempted.push(candidate.clone());
-                if candidate.is_file() {
-                    return canonical_or_original(candidate);
-                }
+        for lib_name in candidate_library_names() {
+            let candidate = profile_dir.join(lib_name);
+            if candidate.is_file() {
+                return canonical_or_original(candidate);
             }
+            attempted.push(candidate);
         }
     }
     panic!(
-        "unable to locate SQLiteGIS sqlite shared library. looked in:\n{}",
+        "unable to locate SQLiteGIS sqlite shared library, build it first with `cargo build -p sqlitegis --features sqlite-extension`. looked in:\n{}",
         attempted
             .iter()
             .map(|p| format!("  - {}", p.display()))

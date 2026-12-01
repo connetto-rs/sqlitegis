@@ -230,7 +230,7 @@ pub fn assert_predicates_and_relate_bool_semantics_sqlite(
     run_predicates_and_relate_bool_semantics!(conn);
 }
 
-#[cfg(feature = "diesel-postgres")]
+#[cfg(feature = "diesel-postgres-connection")]
 #[allow(dead_code)]
 pub fn assert_predicates_and_relate_bool_semantics_postgres(conn: &mut diesel::pg::PgConnection) {
     run_predicates_and_relate_bool_semantics!(conn);
